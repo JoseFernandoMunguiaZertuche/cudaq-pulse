@@ -632,11 +632,11 @@ static EventTable collectEventTable(mlir::ModuleOp module, EventLayout layout,
                                     BroadcastEventLines *broadcastLines) {
   if (layout != EventLayout::Calls && coupled(module, options.hasCouplingLines))
     return EventCollector<true, TableRows>(module, layout, options.deviceName,
-                                            broadcastLines)
+                                           broadcastLines)
         .run()
         .data;
   return EventCollector<false, TableRows>(module, layout, options.deviceName,
-                                           broadcastLines)
+                                          broadcastLines)
       .run()
       .data;
 }

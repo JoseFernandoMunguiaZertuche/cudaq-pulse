@@ -666,11 +666,11 @@ const idlePair = `module attributes {pulse.control_system = #pulse.control_syste
     %duration = pulse.duration_from_int %cycles : (i64) -> !pulse.duration
     %a = pulse.qudit_alloc {qudit = 0 : i64} : !pulse.qudit
     %b = pulse.qudit_alloc {qudit = 1 : i64} : !pulse.qudit
-    %aLine, %aTone = pulse.get_drive_line %a {frequency_hz = 5.0e9 : f64}
+    %firstLine, %aTone = pulse.get_drive_line %a {frequency_hz = 5.0e9 : f64}
       : (!pulse.qudit) -> (!pulse.drive_line, !pulse.tone)
     %bLine, %bTone = pulse.get_drive_line %b {frequency_hz = 5.0e9 : f64}
       : (!pulse.qudit) -> (!pulse.drive_line, !pulse.tone)
-    %aEnd = pulse.wait %aLine, %duration <{duration_cycles = 80 : i64, start_cycles = 0 : i64}>
+    %aEnd = pulse.wait %firstLine, %duration <{duration_cycles = 80 : i64, start_cycles = 0 : i64}>
       : (!pulse.drive_line, !pulse.duration) -> !pulse.drive_line
     %bEnd = pulse.wait %bLine, %duration <{duration_cycles = 80 : i64, start_cycles = 0 : i64}>
       : (!pulse.drive_line, !pulse.duration) -> !pulse.drive_line

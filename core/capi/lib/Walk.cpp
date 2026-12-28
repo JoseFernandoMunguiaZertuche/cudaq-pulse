@@ -755,9 +755,10 @@ cqp_status moduleEvents(cqp_module module, int64_t inlineLimit,
 
 } // namespace
 
-cqp_status cudaq_pulse::browserModuleEvents(
-    cqp_module module, int64_t inlineLimit, cqp_event_table *out,
-    BroadcastEventLines &broadcastLines) {
+cqp_status
+cudaq_pulse::browserModuleEvents(cqp_module module, int64_t inlineLimit,
+                                 cqp_event_table *out,
+                                 BroadcastEventLines &broadcastLines) {
   return moduleEvents(module, inlineLimit, out, &broadcastLines);
 }
 

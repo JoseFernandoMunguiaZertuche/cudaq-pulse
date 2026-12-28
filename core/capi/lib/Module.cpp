@@ -1734,7 +1734,8 @@ cqp_status cqp_module_print(cqp_module module, cqp_ir_level level,
     case CQP_IR_CUDM:
     case CQP_IR_LLVM:
 #ifdef __EMSCRIPTEN__
-      throw Unsupported("GPU and LLVM lowering are unavailable in the CPU WebAssembly build");
+      throw Unsupported(
+          "GPU and LLVM lowering are unavailable in the CPU WebAssembly build");
 #else
       if (level == CQP_IR_CUDM) {
         auto registry = loweringDialectRegistry();

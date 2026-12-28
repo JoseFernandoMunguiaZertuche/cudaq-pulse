@@ -100,7 +100,8 @@ public:
   /// even when the load pool executes passes on the caller's thread.
   static void share(mlir::MLIRContext &context, Pool which = Pool::Compile) {
 #ifdef __EMSCRIPTEN__
-    // Browser builds use LLVM_ENABLE_THREADS=OFF and keep passes on this thread.
+    // Browser builds use LLVM_ENABLE_THREADS=OFF and keep passes on this
+    // thread.
     (void)context;
     (void)which;
 #else

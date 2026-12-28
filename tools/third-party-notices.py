@@ -166,11 +166,32 @@ def emscripten_components(root: Path) -> list[Component]:
     llvm_license = "Apache-2.0 WITH LLVM-exception"
     return [
         Component("Emscripten", "MIT OR NCSA", source, "", str(root / "LICENSE")),
-        Component("musl (in Emscripten)", "MIT", source, "", str(root / "system/lib/libc/musl/COPYRIGHT")),
-        Component("libc++ (in Emscripten)", llvm_license, source, "", str(root / "system/lib/libcxx/LICENSE.TXT")),
-        Component("libc++abi (in Emscripten)", llvm_license, source, "", str(root / "system/lib/libcxxabi/LICENSE.TXT")),
-        Component("compiler-rt (in Emscripten)", llvm_license, source, "", str(root / "system/lib/compiler-rt/LICENSE.TXT")),
+        Component(
+            "musl (in Emscripten)", "MIT", source, "", str(root / "system/lib/libc/musl/COPYRIGHT")
+        ),
+        Component(
+            "libc++ (in Emscripten)",
+            llvm_license,
+            source,
+            "",
+            str(root / "system/lib/libcxx/LICENSE.TXT"),
+        ),
+        Component(
+            "libc++abi (in Emscripten)",
+            llvm_license,
+            source,
+            "",
+            str(root / "system/lib/libcxxabi/LICENSE.TXT"),
+        ),
+        Component(
+            "compiler-rt (in Emscripten)",
+            llvm_license,
+            source,
+            "",
+            str(root / "system/lib/compiler-rt/LICENSE.TXT"),
+        ),
     ]
+
 
 # (archive, member) patterns over the map's archive members, and what each
 # brings in. A member matches every row whose patterns it matches.

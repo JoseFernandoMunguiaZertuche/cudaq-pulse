@@ -10,11 +10,11 @@
 #include "cudaq-pulse/Transforms/Passes.h"
 #include "llvm/ADT/STLExtras.h"
 #ifndef __EMSCRIPTEN__
+#include "cudaq-pulse/Dialect/CuDensityMat/CuDensityMatDialect.h.inc"
 #include "mlir/Conversion/ArithToLLVM/ArithToLLVM.h"
 #include "mlir/Conversion/FuncToLLVM/ConvertFuncToLLVMPass.h"
 #include "mlir/Conversion/ReconcileUnrealizedCasts/ReconcileUnrealizedCasts.h"
 #include "mlir/Dialect/LLVMIR/LLVMDialect.h"
-#include "cudaq-pulse/Dialect/CuDensityMat/CuDensityMatDialect.h.inc"
 #endif
 #include "mlir/Dialect/Arith/IR/Arith.h"
 #include "mlir/Dialect/Func/IR/FuncOps.h"
@@ -119,8 +119,8 @@ std::string lowerQOpToCuDensityMatText(const std::string &text,
 }
 #endif
 
-[[gnu::noinline, gnu::cold]] void
-refuseSimulatedCouplingLines(mlir::ModuleOp module) {
+[[gnu::noinline,
+  gnu::cold]] void refuseSimulatedCouplingLines(mlir::ModuleOp module) {
   if (pulse::holdsCouplingLine(module)) [[unlikely]]
     throw Unsupported(pulse::kNoOperatorProgram);
 }

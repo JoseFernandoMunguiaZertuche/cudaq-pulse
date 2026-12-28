@@ -11724,15 +11724,14 @@ private:
     // Under resources, the lanes move by paces of their own too, in a loop
     // without calls (forward; backward, calls too). Value-dependent tone
     // changes need the forward rounds for the answer-crossing checks.
-    bool mayJumpHere = mayJump && !walkAll && !Gridded &&
-                       (!resources.enabled || !loopFacts.calls) &&
-                       (classical ? mayJumpForwardLinks && !tonesWait &&
-                                        !loopFacts.runTime && !loopFacts.blocks &&
-                                        !links.empty()
-                                  : links.empty()) &&
-                       count >= kFewestJumped &&
-                       (!unjumped || !unjumped->contains(loop)) &&
-                       !loopFacts.callWrappers;
+    bool mayJumpHere =
+        mayJump && !walkAll && !Gridded &&
+        (!resources.enabled || !loopFacts.calls) &&
+        (classical ? mayJumpForwardLinks && !tonesWait && !loopFacts.runTime &&
+                         !loopFacts.blocks && !links.empty()
+                   : links.empty()) &&
+        count >= kFewestJumped && (!unjumped || !unjumped->contains(loop)) &&
+        !loopFacts.callWrappers;
     bool jumpOverLinks = mayJumpHere && !links.empty();
     RecentPaces lastPaces;
     if (!links.empty()) [[unlikely]]
