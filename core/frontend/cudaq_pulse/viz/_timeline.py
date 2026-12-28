@@ -14,7 +14,7 @@ import os
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
-from .._errors import InvalidTypeError, InvalidValueError, _hide
+from .._errors import InvalidTypeError, InvalidValueError, NotFoundError, _hide
 
 # pytest leaves this module's lines out of a PulseError's traceback.
 __tracebackhide__ = _hide
@@ -307,6 +307,13 @@ def save_schedule(
                 f"save_schedule(): {path_text!r} has the extension {extension}, "
                 f"which is no format matplotlib writes; use one of {formats}"
             )
+
+    folder = os.path.dirname(path_text)
+    if folder and not os.path.isdir(folder):
+        raise NotFoundError(
+            f"save_schedule(): the folder {folder!r} does not exist; save_schedule() does not "
+            f"create folders, make it first (for example with os.makedirs)"
+        )
 
     fig = _plot_schedule(schedule, figsize, title, interactive=False)
     fig.savefig(path, dpi=150, bbox_inches="tight")

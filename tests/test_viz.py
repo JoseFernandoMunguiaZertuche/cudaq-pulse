@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import cudaq_pulse as pulse
 import numpy as np
 import pytest
-from cudaq_pulse import InvalidValueError, viz
+from cudaq_pulse import InvalidValueError, NotFoundError, viz
 
 from tests._handles import Q
 from tests._tools import import_module
@@ -256,6 +256,22 @@ def test_save_schedule_refuses_an_unsupported_extension_before_drawing(
         viz.save_schedule(lowered, path)
 
     assert str(path) in str(raised.value)
+    assert not path.exists()
+    assert plt.get_fignums() == before
+
+
+def test_save_schedule_refuses_a_missing_folder_before_drawing(lowered, tmp_path, monkeypatch):
+    path = tmp_path / "missing" / "schedule.png"
+    before = plt.get_fignums()
+
+    def unexpected_draw(*args, **kwargs):
+        pytest.fail("save_schedule() drew the figure before checking the folder")
+
+    monkeypatch.setattr(matplotlib.figure.Figure, "subplots", unexpected_draw)
+    with pytest.raises(NotFoundError, match="missing") as raised:
+        viz.save_schedule(lowered, path)
+
+    assert "does not create folders" in str(raised.value)
     assert not path.exists()
     assert plt.get_fignums() == before
 
