@@ -2656,17 +2656,17 @@ def _controller_index(controller: Any, count: int) -> int:
             f"controller= is the index of a controller of the control system, got {controller!r}"
         )
     try:
-        controller = operator.index(controller)
+        index = operator.index(controller)
     except TypeError:
         raise InvalidTypeError(
             f"controller= is the index of a controller of the control system, got {controller!r}"
         ) from None
-    if not 0 <= controller < count:
+    if not 0 <= index < count:
         raise InvalidValueError(
-            f"controller={controller}, and the program's control system has "
+            f"controller={index}, and the program's control system has "
             + ("one controller (0)" if count == 1 else f"{count} controllers (0 to {count - 1})")
         )
-    return controller
+    return index
 
 
 def _part(
