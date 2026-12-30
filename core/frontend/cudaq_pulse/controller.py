@@ -1657,10 +1657,17 @@ def _export(
     system = machine._system
     role = lowered._role
     # An int needs no call; a bool or another type is refused.
-    if version.__class__ is not int and (isinstance(version, bool) or not isinstance(version, int)):
+    if isinstance(version, bool):
         raise InvalidTypeError(
             f"version= is 1 or 2 (an int), got {type(version).__name__} {version!r}"
         )
+    if version.__class__ is not int:
+        try:
+            version = operator.index(version)
+        except TypeError:
+            raise InvalidTypeError(
+                f"version= is 1 or 2 (an int), got {type(version).__name__} {version!r}"
+            ) from None
     if version != 1:
         if version != 2:
             raise InvalidValueError(f"version must be 1 or 2, got {version!r}")
@@ -2644,10 +2651,16 @@ def _add_samples(
 
 def _controller_index(controller: Any, count: int) -> int:
     """*controller*, checked as the index of one of *count* controllers."""
-    if isinstance(controller, bool) or not isinstance(controller, int):
+    if isinstance(controller, bool):
         raise InvalidTypeError(
             f"controller= is the index of a controller of the control system, got {controller!r}"
         )
+    try:
+        controller = operator.index(controller)
+    except TypeError:
+        raise InvalidTypeError(
+            f"controller= is the index of a controller of the control system, got {controller!r}"
+        ) from None
     if not 0 <= controller < count:
         raise InvalidValueError(
             f"controller={controller}, and the program's control system has "
