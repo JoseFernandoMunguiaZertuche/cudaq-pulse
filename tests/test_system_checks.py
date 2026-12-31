@@ -21,6 +21,7 @@ from cudaq_pulse.quantum_systems import (
     Amplifier,
     Coupling,
     DispersiveReadout,
+    Drive,
     FluxCZ,
     MicrowaveDrive,
     OscillatorModel,
@@ -643,6 +644,77 @@ def test_a_readout_receiver_phase_is_finite_and_its_delay_0_or_more(fields, acce
         [problem] = _qudit_problems(qudits)
         (name,) = fields
         assert problem.startswith(f"qudits[0].readout.{name}: ")
+
+
+# Values of a drive's amplitude scale and a readout's depletion time, and
+# whether a quantum system takes them (#993).
+_ZERO_OR_MORE = [
+    (None, True),
+    (0.0, True),
+    (0, True),
+    (250.0, True),
+    (-1.0, False),
+    (-1, False),
+    (math.nan, False),
+    (math.inf, False),
+    ("1.0", False),
+    (True, False),
+]
+
+
+@pytest.mark.parametrize("kind", [Drive, MicrowaveDrive])
+@pytest.mark.parametrize(("value", "accepted"), _ZERO_OR_MORE)
+def test_a_drive_amplitude_scale_is_a_finite_number_0_or_more(kind, value, accepted):
+    drive = kind(amplitude_scale_rad_per_ns=value)
+    qudits = {0: PhysicalQudit(0, 5.0e9, 50.0, 40.0, drive=drive)}
+    if accepted:
+        target = pulse.quantum_system(name="checked", qudits=qudits)
+        assert target.physical_qudits[0].drive == drive
+    else:
+        [problem] = _qudit_problems(qudits)
+        assert problem.startswith("qudits[0].drive.amplitude_scale_rad_per_ns: ")
+        assert f"{value!r} is not a finite number of rad/ns, 0 or more" in problem
+
+
+def test_a_drive_with_values_of_its_own_is_not_held_to_an_amplitude_scale():
+    class Detuned(Drive):
+        __slots__ = ()
+        _fields = ("detuning_hz",)
+
+        def __init__(self, *, detuning_hz):
+            object.__setattr__(self, "_values", (detuning_hz,))
+
+    drive = Detuned(detuning_hz=-1.0e6)
+    qudits = {0: PhysicalQudit(0, 5.0e9, 50.0, 40.0, drive=drive)}
+    target = pulse.quantum_system(name="checked", qudits=qudits)
+    assert target.physical_qudits[0].drive is drive
+
+
+@pytest.mark.parametrize(("value", "accepted"), _ZERO_OR_MORE)
+def test_a_readout_depletion_time_is_a_finite_number_0_or_more(value, accepted):
+    readout = DispersiveReadout(depletion_ns=value)
+    qudits = {0: PhysicalQudit(0, 5.0e9, 50.0, 40.0, readout=readout)}
+    if accepted:
+        target = pulse.quantum_system(name="checked", qudits=qudits)
+        assert target.physical_qudits[0].readout == readout
+    else:
+        [problem] = _qudit_problems(qudits)
+        assert problem.startswith("qudits[0].readout.depletion_ns: ")
+        assert f"{value!r} is not a finite number of ns, 0 or more" in problem
+
+
+def test_a_bad_drive_scale_and_depletion_time_are_listed_with_the_other_problems():
+    qudits = _qudits()
+    qudits[1] = qudits[1].replace(
+        t1_us=-1.0,
+        drive=MicrowaveDrive(amplitude_scale_rad_per_ns=-1.0),
+        readout=DispersiveReadout(depletion_ns=-1.0),
+    )
+    assert [problem.partition(": ")[0] for problem in _qudit_problems(qudits)] == [
+        "qudits[1].t1_us",
+        "qudits[1].drive.amplitude_scale_rad_per_ns",
+        "qudits[1].readout.depletion_ns",
+    ]
 
 
 @pytest.mark.parametrize(

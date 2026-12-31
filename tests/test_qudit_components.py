@@ -202,7 +202,7 @@ def test_the_drive_strength_comes_from_a_drive_of_no_stated_modality():
         assert published.drive_amplitude_scale(0) == pytest.approx(math.pi / (0.5 * area))
     assert _target(drive=Drive()).drive_amplitude_scale(0) == 1.0
     with pytest.raises(pulse.InvalidValueError, match="must be positive"):
-        _target(drive=Drive(amplitude_scale_rad_per_ns=-1.0)).drive_amplitude_scale(0)
+        _target(drive=Drive(amplitude_scale_rad_per_ns=0.0)).drive_amplitude_scale(0)
     # A pi pulse no amplitude is published for is derived from either's scale.
     unpublished = {pulse.gates.X: DragPulse(duration_ns=40.0, sigma_ns=10.0)}
     amplitudes = [
@@ -233,7 +233,7 @@ def test_a_square_pulse_turns_the_qudit_by_its_scale(made):
 
 
 @pytest.mark.parametrize("made", [Drive, MicrowaveDrive])
-@pytest.mark.parametrize("value", [0.0, -0.5])
+@pytest.mark.parametrize("value", [0.0, 0])
 def test_drive_amplitude_scale_error_includes_the_value(made, value):
     target = _target(drive=made(amplitude_scale_rad_per_ns=value))
     with pytest.raises(pulse.InvalidValueError) as error:

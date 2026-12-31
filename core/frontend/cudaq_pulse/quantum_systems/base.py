@@ -3070,6 +3070,7 @@ _READOUT_VALUES = itemgetter(
             "linewidth_hz",
             "efficiency",
             "confusion",
+            "depletion_ns",
             "phase_rad",
             "delay_ns",
             "loss_db",
@@ -3090,14 +3091,24 @@ def _none_or(kind: type, values: Any) -> bool:
 _MOST_DB = 1000.0
 
 
+# Whether no drive of *drives*, one per qudit, needs the complete checks: each
+# is None or a Drive, and the amplitude scale of each Drive and MicrowaveDrive
+# (a subclass's values are its own) None or a finite float 0 or more.
+def _drives_ok(drives: Sequence[Any]) -> bool:
+    if not _none_or(Drive, drives):
+        return False
+    scales = [drive._values[0] for drive in drives if drive.__class__ in _SCALED_DRIVES]
+    return _finite_floats(scales, optional=True) and min(filter(None, scales), default=0.0) >= 0.0
+
+
 # Whether no readout of *readouts*, one per qudit, needs the complete checks:
 # each is None or a DispersiveReadout, and of those the efficiency None or a
 # float in [0, 1], the assignment errors floats in [0, 1], the frequency None
 # or a float above 0, the dispersive shift None or a finite float, the
-# linewidth None or a float 0 or more, the phase a finite float, the delay and
-# the loss finite floats 0 or more, no amplifier chain (whose stages the
-# complete checks look at), and the photons at unit amplitude None or a float
-# above 0.
+# linewidth and the depletion time None or a float 0 or more, the phase a finite
+# float, the delay and the loss finite floats 0 or more, no amplifier chain
+# (whose stages the complete checks look at), and the photons at unit amplitude
+# None or a float above 0.
 def _readouts_ok(readouts: Sequence[Any]) -> bool:
     kinds = set(map(type, readouts))
     if kinds == {_NONE}:
@@ -3110,6 +3121,7 @@ def _readouts_ok(readouts: Sequence[Any]) -> bool:
         linewidths,
         fractions,
         confusions,
+        depletions,
         phases,
         delays,
         losses,
@@ -3131,6 +3143,8 @@ def _readouts_ok(readouts: Sequence[Any]) -> bool:
         and _finite_floats(shifts, optional=True)
         and _finite_floats(linewidths, optional=True)
         and min(filter(None, linewidths), default=0.0) >= 0.0
+        and _finite_floats(depletions, optional=True)
+        and min(filter(None, depletions), default=0.0) >= 0.0
         and _finite_floats(phases + delays + losses)
         and min(delays + losses) >= 0.0
         and max(losses) <= _MOST_DB
@@ -3169,7 +3183,7 @@ def _qudits_problems(qudits: Mapping[int, Any]) -> list[Problem]:
             and _readouts_ok(readouts)
             and set(map(type, qudit_labels)) == {str}
             and len(set(nonempty_labels)) == len(nonempty_labels)
-            and _none_or(Drive, map(_DRIVE, values))
+            and _drives_ok(list(map(_DRIVE, values)))
         ):
             return []
     problems: list[Problem] = []
@@ -3468,6 +3482,20 @@ def _qudit_value_problems(qudit: PhysicalQudit, where: str) -> list[Problem]:
         "give how the qudit is read out as a Readout, such as DispersiveReadout(...), or "
         "None if it is not given",
     )
+    if drive.__class__ in _SCALED_DRIVES:
+        scale = drive.amplitude_scale_rad_per_ns
+        if scale is not None and not (_finite(scale) and scale >= 0):
+            problems.append(
+                Problem(
+                    f"{scale!r} is not a finite number of rad/ns, 0 or more",
+                    path=f"{where}.drive.amplitude_scale_rad_per_ns",
+                    value=scale,
+                    fix=(
+                        "give the Rabi rate of a pulse of amplitude 1 in rad/ns, or None (null "
+                        "in a file) if it is not known"
+                    ),
+                )
+            )
     if isinstance(readout, DispersiveReadout):
         value = readout.efficiency
         chain = readout.amplifiers
@@ -3609,6 +3637,19 @@ def _qudit_value_problems(qudit: PhysicalQudit, where: str) -> list[Problem]:
                     fix=(
                         "give the readout linewidth in Hz, 0 or more, or None (null in a file) "
                         "if it is not known"
+                    ),
+                )
+            )
+        depletion = readout.depletion_ns
+        if depletion is not None and not (_finite(depletion) and depletion >= 0):
+            problems.append(
+                Problem(
+                    f"{depletion!r} is not a finite number of ns, 0 or more",
+                    path=f"{where}.readout.depletion_ns",
+                    value=depletion,
+                    fix=(
+                        "give the time the resonator takes to empty in ns, 0 or more, or None "
+                        "(null in a file) for ln(100) / kappa"
                     ),
                 )
             )

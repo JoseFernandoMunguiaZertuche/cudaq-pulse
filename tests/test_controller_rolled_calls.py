@@ -637,9 +637,16 @@ def test_a_report_takes_the_depletion_time_of_a_qudit_read_out_when_no_answer_is
     report whether or not an answer is used."""
     from cudaq_pulse.quantum_systems.base import DispersiveReadout
 
+    # A stated depletion time is finite, so the readout gives its own.
+    class NeverDepleted(DispersiveReadout):
+        __slots__ = ()
+
+        def _depletion_ns(self) -> float:
+            return float("inf")
+
     plain = ladder_target(4)
     qudits = dict(plain.physical_qudits)
-    qudits[0] = qudits[0].replace(readout=DispersiveReadout(depletion_ns=float("inf")))
+    qudits[0] = qudits[0].replace(readout=NeverDepleted())
     target = pulse.quantum_system(name="never-depleted", qudits=qudits)
     kernels = _calls(4)
     for name in ("unused", "valued"):
